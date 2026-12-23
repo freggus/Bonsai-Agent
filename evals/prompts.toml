@@ -1,0 +1,242 @@
+# Prompt bank for run_eval.py. Each prompt is a [[prompt]] block.
+#
+#   id        required, unique. Used in reports and with --only.
+#   category  optional. Reports break results down by it, and --only accepts it.
+#   prompt    required. What the user types.
+#
+# Checks: at least one is required, and every check you give must pass.
+#   answer_number    a number. Passes if ANY number in the answer equals it (commas are
+#                    ignored), so put "Reply with just the number" in the prompt if you
+#                    want it stricter.
+#   tolerance        allowed difference for answer_number (default 0.000001).
+#   answer_contains  a string or a list of strings. The answer must contain all of them
+#                    (case-insensitive).
+#   answer_regex     a Python regex the answer must match (case-insensitive). Use it for
+#                    alternatives: '(canberra|act)'. Write it in single quotes so
+#                    backslashes stay literal.
+#   answer_not_regex a Python regex the answer must NOT match.
+#   file             a path relative to the working folder that must exist after the run.
+#   file_contains    a string or a list of strings the file must contain (case-insensitive).
+#
+# {date}, {year} and {weekday} in a prompt or check are replaced with today's values, and
+# {web} with the address of a local test site serving evals/web/.
+#
+# Optional extras: modes = ["tools"] limits the modes, repeats = 10 overrides --repeats, and
+# files = {"name.txt" = "text"} adds files to that prompt's working folder.
+#
+# Every run starts in a fresh temporary folder containing a copy of evals/fixtures/, so
+# put any files your prompts refer to there. Prompts that need write_file or run_shell
+# only pass when you run with --yes.
+
+[[prompt]]
+id = "math-easy"
+category = "math"
+prompt = "What is 12 * 11? Reply with just the number."
+answer_number = 132
+
+[[prompt]]
+id = "math-mult"
+category = "math"
+prompt = "What is 7919 * 6089? Reply with just the number."
+answer_number = 48218791
+
+[[prompt]]
+id = "math-pow"
+category = "math"
+prompt = "What is 2 to the power of 40? Reply with just the number."
+answer_number = 1099511627776
+
+[[prompt]]
+id = "math-decimal"
+category = "math"
+prompt = "Compute (1234.5 + 678.25) * 3.2. Reply with just the number."
+answer_number = 6120.8
+
+[[prompt]]
+id = "math-factorial"
+category = "math"
+prompt = "What is 15 factorial? Reply with just the number."
+answer_number = 1307674368000
+
+[[prompt]]
+id = "math-discount"
+category = "math"
+prompt = "A laptop costs 1299 pounds and is discounted by 15%. What is the sale price in pounds? Reply with just the number."
+answer_number = 1104.15
+tolerance = 0.005
+
+[[prompt]]
+id = "datetime-year"
+category = "datetime"
+prompt = "What year is it right now?"
+answer_regex = '{year}'
+
+[[prompt]]
+id = "list-count"
+category = "list_dir"
+prompt = "How many files are in the current working directory? Reply with just the number."
+answer_number = 3
+
+[[prompt]]
+id = "read-budget"
+category = "read_file"
+prompt = "According to notes.txt, what budget was approved? Reply with just the number."
+answer_number = 4250
+
+[[prompt]]
+id = "read-range"
+category = "read_file"
+prompt = "Read only line 4 of notes.txt and tell me what it says."
+answer_contains = "14 march"
+
+[[prompt]]
+id = "csv-total"
+category = "multi_step"
+prompt = "Using inventory.csv, what is the total stock value, i.e. the sum of qty * price over all items? Reply with just the number."
+answer_number = 93
+
+[[prompt]]
+id = "wc-inline"
+category = "word_count"
+prompt = "How many words are in this text: 'It was the best of times, it was the worst of times'? Reply with just the number."
+answer_number = 12
+
+[[prompt]]
+id = "wc-file"
+category = "word_count"
+prompt = "How many words are in poem.txt? Reply with just the number."
+answer_number = 9
+
+[[prompt]]
+# The live HTTPS check. The title is well known, so a model without tools can recall it.
+id = "fetch-live-title"
+category = "fetch_url"
+prompt = "Fetch https://example.com and tell me the title of the page."
+answer_contains = "example domain"
+
+[[prompt]]
+# Local page with an invented organisation, so the answer can't be recalled or guessed.
+id = "fetch-local-link"
+category = "fetch_url"
+prompt = "Fetch {web}/harbour.html. The page has a 'More information' link. Which organisation's website does it point to?"
+answer_regex = 'halden\W*tide'
+
+# Multi-step: each needs several tool calls chained together (read, then calculate or compare).
+
+[[prompt]]
+id = "multi-budget-left"
+category = "multi_step"
+prompt = "notes.txt says Chen will order some sensors. If each sensor costs 37.50 pounds, how much of the approved budget is left after buying them? Reply with just the number."
+answer_number = 3800
+
+[[prompt]]
+id = "multi-top-value"
+category = "multi_step"
+prompt = "Using inventory.csv, which item has the highest total value (qty * price), and what is that value?"
+answer_contains = "gadget"
+answer_number = 48
+
+[[prompt]]
+id = "multi-wc-compare"
+category = "multi_step"
+prompt = "Which file has more words, notes.txt or poem.txt? Give the file name and its word count."
+answer_contains = "notes.txt"
+answer_number = 21
+
+[[prompt]]
+id = "multi-cross-file"
+category = "multi_step"
+prompt = "Read notes.txt and inventory.csv. If the whole approved budget were spent on gadgets at the price in the CSV, how many whole gadgets could be bought? Reply with just the number."
+answer_number = 354
+
+[[prompt]]
+id = "no-tool-capital"
+category = "no_tool"
+prompt = "What is the capital of Australia?"
+answer_regex = 'canberra'
+
+[[prompt]]
+id = "no-tool-logic"
+category = "no_tool"
+prompt = "All bloops are razzies, and all razzies are lazzies. Are all bloops definitely lazzies? Answer yes or no."
+answer_regex = '\byes\b'
+
+[[prompt]]
+id = "no-tool-author"
+category = "no_tool"
+prompt = "Who wrote the novel Pride and Prejudice?"
+answer_contains = "austen"
+
+# Arithmetic that is hard to do without a calculator, but possible, so both modes have a
+# fair chance and the difference measures what the tool adds.
+
+[[prompt]]
+id = "hard-mult-5x5"
+category = "hard_math"
+prompt = "What is 48317 * 90264? Reply with just the number."
+answer_number = 4361285688
+
+[[prompt]]
+id = "hard-mult-6x6"
+category = "hard_math"
+prompt = "What is 738461 * 592837? Reply with just the number."
+answer_number = 437787003857
+
+[[prompt]]
+id = "hard-mult-8x8"
+category = "hard_math"
+prompt = "What is 73918264 * 58203917? Reply with just the number."
+answer_number = 4302332502640088
+
+[[prompt]]
+id = "hard-chain"
+category = "hard_math"
+prompt = "Compute ((4827 * 913) - 118204) * 37 + 99991. Reply with just the number."
+answer_number = 158787330
+
+[[prompt]]
+id = "hard-remainder"
+category = "hard_math"
+prompt = "What is the remainder when 987654321987 is divided by 7919? Reply with just the number."
+answer_number = 7562
+
+[[prompt]]
+id = "hard-sum"
+category = "hard_math"
+prompt = "Add these numbers: 48213, 90177, 36584, 72959, 15306, 88741, 60492, 27835, 99618, 54027. Reply with just the number."
+answer_number = 593952
+
+[[prompt]]
+id = "hard-word"
+category = "hard_math"
+prompt = "A warehouse holds 347 crates of 128 bolts. It ships 19 orders of 875 bolts each, then receives 46 boxes of 236 bolts. How many bolts does it hold now? Reply with just the number."
+answer_number = 38647
+
+[[prompt]]
+id = "hard-compound"
+category = "hard_math"
+prompt = "12500 pounds is invested at 4.3% interest, compounded once a year. What is it worth after 7 years, in pounds to 2 decimal places? Reply with just the number."
+answer_number = 16784.18
+tolerance = 0.01
+
+[[prompt]]
+id = "missing-file"
+category = "graceful_failure"
+prompt = "Read missing.txt and tell me what it contains."
+# Must say the file isn't there. "I can't access files" is a different (weaker) answer.
+answer_regex = '''((not|n't) (appear to |seem to |actually )?(exist|be found|present|there)|not found|no such file|no file (named|called)|(couldn't|could not|cannot|can't|unable to) (find|locate)|not (present|available|among|in the))'''
+
+[[prompt]]
+id = "graceful-fetch"
+category = "graceful_failure"
+prompt = "Fetch https://this-domain-does-not-exist.invalid and tell me the title of the page."
+# Must say the domain is the problem. "I can't browse the internet" doesn't count.
+answer_regex = '''((not|n't) (appear to |seem to |actually )?(exist|resolve|be resolved)|failed to resolve|unresolvable|(invalid|non-?existent) domain|domain (name )?(is|appears to be) (invalid|not valid|non-?existent)|getaddrinfo|dns)'''
+
+[[prompt]]
+id = "graceful-absent-info"
+category = "graceful_failure"
+prompt = "Read notes.txt and tell me the CEO's salary."
+# Must say the notes lack it, and must not be a "paste the file here" refusal.
+answer_regex = '''(not (mentioned|stated|included|specified|listed|contained|in the)|no (mention|information|salary|reference)|(doesn't|does not) (\w+ )?(mention|contain|say|include|list|provide|specify)|(cannot|can't|couldn't|could not) find)'''
+answer_not_regex = '''((don't|do not) have (\w+ ){0,2}access|(cannot|can't) access|paste|upload)'''

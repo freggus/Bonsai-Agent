@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+*.gguf
+*.log
+
+# Keep only the runs the README refers to
+evals/results/*
+!evals/results/20261222-190714/
+!evals/results/20261223-113630/
+!evals/results/20261223-121044/
