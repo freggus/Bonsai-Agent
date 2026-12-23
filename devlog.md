@@ -22,7 +22,7 @@ getting 7.5 t/s generation, no frame of reference for that number but thats what
 ###### 21/12
 goal for today: now i have a local bonsai model running, i want to make it agentic. I have a feeling this will be harder than i am imagining it
 
-first time ever using ai to help w programming, having to switch to vs from sublime text 3, youve served me well all these years but this is the end
+first time using ai as an ide extension to help w programming, having to switch to vs from sublime text 3, youve served me well all these years but this is the end
 
 I am able to call the model like i was yesterday, but this time it is via a python script. progress
 
